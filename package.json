@@ -1,0 +1,13 @@
+{
+  "name": "bheeshut-studio-price-check",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bheeshut Studio - Single-screen 3D printing price-check estimator (vanilla HTML/CSS/JS).",
+  "scripts": {
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}

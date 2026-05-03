@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BHEESHUT_STUDIO // 3D PRICE CHECK</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-overlay">
+      <h1>BHEESHUT<span class="accent">_STUDIO</span></h1>
+      <span class="est-chip">3D_PRICE_CHECK // THB</span>
+      <p>Single-screen estimator &mdash; upload, inspect, quote.</p>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="workspace-panel">
+      <div class="section-head">
+        <h2><span class="material-symbols-outlined">upload_file</span>UPLOAD_+_PREVIEW</h2>
+        <div class="head-actions">
+          <label class="browse-btn compact" for="fileInput">UPLOAD_FILE</label>
+          <button id="autoOrientBtn" type="button" class="clear-btn compact">AUTO_ORIENT_FLAT</button>
+          <span id="autoOrientBadge" class="orient-badge is-hidden">&#10003; AUTO_ORIENTED</span>
+          <button id="clearFileBtn" type="button" class="clear-btn compact">CLEAR_3D_FILE</button>
+        </div>
+      </div>
+      <details class="upload-warning-box">
+        <summary>BEFORE_UPLOADING_// STL_OBJ_FOR_PREVIEW _ GCODE_3MF_FOR_SLICER</summary>
+        <div class="warn-body">
+          <p>1. Ensure the model is a closed shape (watertight).</p>
+          <p>2. Double-check geometry complexity before requesting a quote.</p>
+          <p>3. For multi-part files, export each shape as separate files.</p>
+        </div>
+      </details>
+
+      <div id="modelStage" class="model-stage">
+        <div id="dropZone" class="drop-zone stage-drop" role="button" tabindex="0" aria-label="Drop 3D file here">
+          <p><strong>DROP_3D_FILE_HERE</strong></p>
+          <p>OR_CLICK_TO_BROWSE</p>
+          <div class="upload-icon">+</div>
+        </div>
+        <div id="viewerWrap" class="viewer-wrap is-hidden">
+          <div id="viewer" class="viewer"></div>
+          <div id="loadingOverlay" class="loading-overlay is-hidden">
+            <div class="spinner"></div>
+            <p>PROCESSING_MODEL...</p>
+          </div>
+        </div>
+        <div id="loadedPane" class="loaded-pane is-hidden">
+          <div class="loaded-pane-icon">&#10003;</div>
+          <p class="loaded-pane-name" id="loadedPaneName"></p>
+          <p class="loaded-pane-hint">SLICER_FILE_LOADED &mdash; 3D_PREVIEW_NOT_AVAILABLE</p>
+        </div>
+      </div>
+      <input id="fileInput" type="file" accept=".stl,.obj,.gcode,.3mf" hidden>
+      <p id="fileStatus" class="file-status">NO_FILE_SELECTED_YET.</p>
+    </section>
+
+    <section class="control-panel">
+      <div class="model-meta">
+        <h2 class="with-icon"><span class="material-symbols-outlined">view_in_ar</span>MODEL_DETAILS</h2>
+        <p><span>Model</span> <strong id="modelName">-</strong></p>
+        <p><span>Dimensions</span> <strong id="modelDims">-</strong></p>
+        <p><span>Triangles</span> <strong id="modelTriangles">-</strong></p>
+        <p><span>Support Check</span> <strong id="supportStatus">-</strong></p>
+        <p><span>Risk Score</span> <strong id="riskScore">-</strong></p>
+        <p id="riskPraise" class="risk-praise is-hidden">PERFECT_MODEL. Great job on clean, printable geometry.</p>
+        <p id="overhangWarning" class="overhang-warning is-hidden">
+          WARNING: This model has notable overhang areas. Support is strongly recommended to reduce print-failure risk.
+        </p>
+        <p id="floatingWarning" class="overhang-warning is-hidden"></p>
+        <div class="risk-legend" aria-hidden="true">
+          <div class="risk-gradient"></div>
+          <div class="risk-gradient-labels">
+            <span>NO_RISK</span>
+            <span>LOW</span>
+            <span>MEDIUM</span>
+            <span>HIGH</span>
+          </div>
+        </div>
+        <label class="checkbox-row heatmap-toggle">
+          <input id="heatmapToggle" type="checkbox" checked>
+          <span>SHOW_OVERHANG_HEATMAP</span>
+        </label>
+        <label class="checkbox-row heatmap-toggle">
+          <input id="dimensionToggle" type="checkbox" checked>
+          <span>SHOW_DIMENSION</span>
+        </label>
+      </div>
+
+      <section class="settings-panel">
+        <h2 class="with-icon"><span class="material-symbols-outlined">tune</span>PRINT_SETTINGS</h2>
+        <p class="panel-note">SPEED + PROFILE BASED ON BHEESHUT_STUDIO PRINTERS</p>
+        <button id="resetPreset" type="button" class="reset-btn">RESET_TO_STANDARD</button>
+        <div class="settings-grid">
+          <label>
+            MATERIAL
+            <input id="materialFixed" type="text" value="PETG (Shop Standard)" readonly>
+          </label>
+
+          <label>
+            PRINT_QUALITY
+            <select id="quality">
+              <option value="DRAFT">Drafting (0.24mm)</option>
+              <option value="STANDARD" selected>Standard (0.20mm)</option>
+              <option value="FINE">Fine (0.16mm)</option>
+            </select>
+          </label>
+
+          <label>
+            INFILL_(%)
+            <input id="infill" type="range" min="0" max="100" step="5" value="20">
+            <span id="infillValue" class="inline-value">20%</span>
+            <div class="infill-visual" aria-hidden="true">
+              <canvas id="infillCanvas" class="infill-canvas" width="320" height="120"></canvas>
+            </div>
+            <small id="infillHint" class="infill-hint">Light-duty parts. Saves cost and print time.</small>
+          </label>
+
+          <label>
+            QUANTITY
+            <input id="quantity" type="number" min="1" max="100" value="1">
+          </label>
+        </div>
+      </section>
+
+      <section class="estimate-panel">
+        <h2 class="with-icon"><span class="material-symbols-outlined">request_quote</span>INITIAL_ESTIMATE_//_NOT_FINAL</h2>
+        <div class="quote-meta-grid">
+          <label>
+            CLIENT_NAME
+            <input id="clientName" type="text" placeholder="Customer name">
+          </label>
+          <label>
+            CONTACT
+            <input id="clientContact" type="text" placeholder="Phone, email, or Line">
+          </label>
+        </div>
+        <table class="estimate-table">
+          <tbody>
+            <tr>
+              <td>Estimated Material Use</td>
+              <td id="estMaterialUse">-</td>
+            </tr>
+            <tr>
+              <td>Estimated Print Time</td>
+              <td id="estPrintTime">-</td>
+            </tr>
+            <tr>
+              <td>Material Cost</td>
+              <td id="estMaterialCost">-</td>
+            </tr>
+            <tr>
+              <td>File Handling Fee</td>
+              <td id="estHandlingFee">-</td>
+            </tr>
+            <tr>
+              <td>Potential Support Add-on</td>
+              <td id="estSupportAddon">-</td>
+            </tr>
+            <tr class="total-row">
+              <td>ESTIMATED_SUBTOTAL</td>
+              <td id="estSubtotal">-</td>
+            </tr>
+          </tbody>
+        </table>
+        <label class="checkbox-row">
+          <input id="manualComplexity" type="checkbox">
+          <span>My model is complex and needs manual review (consultation required).</span>
+        </label>
+        <label class="checkbox-row">
+          <input id="printWithSupport" type="checkbox" checked>
+          <span>Print with support structures (recommended when overhang is detected).</span>
+        </label>
+        <p class="disclaimer">
+          THIS_SHEET is an automatic estimate for planning only. Final pricing may change after model validation,
+          print orientation, supports, post-processing, and current queue.
+        </p>
+        <button id="exportPdfBtn" type="button" class="export-btn">EXPORT_ESTIMATE_PDF</button>
+        <p class="send-note">
+          <span class="material-symbols-outlined" style="vertical-align:-4px;font-size:16px;color:var(--signal);">send</span>
+          AFTER_EXPORT &mdash; SEND THIS PDF VIA <a href="https://www.instagram.com/bheeshut" target="_blank" rel="noopener">INSTAGRAM_DM&nbsp;@BHEESHUT</a> TO RECEIVE A FINAL QUOTE.
+        </p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="brand">BHEESHUT<span class="accent">_STUDIO</span></div>
+    <div class="links">
+      <a href="https://www.instagram.com/bheeshut" target="_blank" rel="noopener">INSTAGRAM_@BHEESHUT</a>
+      <a href="https://www.youtube.com/@Bheeshutstudio" target="_blank" rel="noopener">YOUTUBE_@BHEESHUTSTUDIO</a>
+      <a href="https://makerworld.com/en/@bheeshut_studio" target="_blank" rel="noopener">MAKERWORLD_@BHEESHUT_STUDIO</a>
+    </div>
+    <div class="copy">&copy; 2026 BHEESHUT_STUDIO // SEND_PDF_VIA_IG_DM.</div>
+  </footer>
+
+  <div id="manualReviewModal" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="manualReviewTitle">
+    <div class="modal-card">
+      <h3 id="manualReviewTitle"><span class="material-symbols-outlined" style="vertical-align:-6px;margin-right:6px;">warning</span>MANUAL_REVIEW_REQUIRED</h3>
+      <p>
+        This model has at least one dimension of 250 mm or more. Consultation is required before final quoting and print planning.
+      </p>
+      <button id="manualReviewOkBtn" type="button" class="export-btn">UNDERSTOOD</button>
+    </div>
+  </div>
+
+  <div id="pageDropOverlay" class="page-drop-overlay is-hidden" aria-hidden="true">
+    <div class="page-drop-inner">
+      <div class="page-drop-icon">+</div>
+      <p class="page-drop-title">DROP_3D_FILE_ANYWHERE</p>
+      <p class="page-drop-sub">STL &nbsp;//&nbsp; OBJ &nbsp;//&nbsp; G-CODE &nbsp;//&nbsp; 3MF</p>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

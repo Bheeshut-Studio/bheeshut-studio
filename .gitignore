@@ -1,0 +1,19 @@
+# Local archive — backup, references, test files, planning docs
+archive/
+
+# Dependencies (none currently, but reserve)
+node_modules/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local env
+.env
+.env.local
